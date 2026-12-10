@@ -1031,7 +1031,7 @@ function goalHit(){
   const el = $('#goaltext'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
   const x = innerWidth / 2, y = innerHeight / 2;
   flash('rb', 500); shake(12, 600); punch(1.05); rain(1400); spawn(90, x, y, 'rb'); spawn(18, x, y, 'rb', true); ring(x, y, 'rb');
-  Snd.boom(true, .5); Snd.crowd(.5, .08); board();
+  Snd.boom(true); Snd.boom(false); Snd.win(6); Snd.crowd(.5, .08); board();
   setTimeout(async () => {
     Snd.crowd(.18, .1);
     let d = 0; try { d = await Snd.clip(GOAL_VOICE, 1); } catch (err) {}

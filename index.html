@@ -522,7 +522,9 @@ const nb = s => esc(s).split(/(<[^>]*>)/).map(p => p[0] === '<' ? p : p.replace(
 /* ===== 音（Web Audio で合成） ===== */
 const Snd = (() => {
   let ctx = null, master = null, on = true, loopId = null;
-  function init(){ if (ctx) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); master = ctx.createGain(); master.gain.value = .5; master.connect(ctx.destination); }
+  function init(){ if (ctx) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); master = ctx.createGain(); master.gain.value = 1.4;
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .2;
+    master.connect(lim); lim.connect(ctx.destination); }
   let bgmGain = null, bgmLv = 0, bgmNext = 0, bgmStep = 0, bgmTimer = null, risers = [];
   function tone(f, dur, type='sine', vol=.2, at=0, f2=null, dest=null){
     if (!ctx || !on || (skip && !dest)) return; const t = ctx.currentTime + at;
@@ -556,8 +558,8 @@ const Snd = (() => {
     }
   }
   return {
-    bgm(lv){ if (!ctx) return; bgmLv = lv; if (!bgmGain){ bgmGain = ctx.createGain(); bgmGain.gain.value = .22; bgmGain.connect(master); bgmNext = ctx.currentTime + .05; bgmTimer = setInterval(bgmTick, 25); } },
-    duck(on2){ if (!bgmGain) return; const t = ctx.currentTime; bgmGain.gain.cancelScheduledValues(t); bgmGain.gain.setTargetAtTime(on2 ? 0 : .22, t, on2 ? .03 : .3); },
+    bgm(lv){ if (!ctx) return; bgmLv = lv; if (!bgmGain){ bgmGain = ctx.createGain(); bgmGain.gain.value = .32; bgmGain.connect(master); bgmNext = ctx.currentTime + .05; bgmTimer = setInterval(bgmTick, 25); } },
+    duck(on2){ if (!bgmGain) return; const t = ctx.currentTime; bgmGain.gain.cancelScheduledValues(t); bgmGain.gain.setTargetAtTime(on2 ? 0 : .32, t, on2 ? .03 : .3); },
     riser(sec){ risers.push(tone(180, sec, 'sawtooth', .06, 0, 1400), noise(sec, .12, 2500, 0, 1.5, 'bandpass')); },
     cut(){ risers.forEach(n => { try { n && n.stop(); } catch(e){} }); risers = []; },
     bgmStop(){ if (bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; } if (bgmGain){ bgmGain.disconnect(); bgmGain = null; } },
